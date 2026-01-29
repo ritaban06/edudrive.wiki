@@ -189,10 +189,10 @@ classDiagram
 flowchart TD
     Start([User Action]) --> LoginType{Login Type?}
     
-    LoginType -->| "Email/Password" | EmailLogin["POST /api/auth/login"]
-    LoginType -->| "Register" | Register["POST /api/auth/register"]
-    LoginType -->| "Google OAuth" | GoogleLogin["Google OAuth Flow"]
-    LoginType -->| "Admin" | AdminLogin["POST /api/auth/admin-login"]
+    LoginType -->|Email/Password| EmailLogin["POST /api/auth/login"]
+    LoginType -->|Register| Register["POST /api/auth/register"]
+    LoginType -->|Google OAuth| GoogleLogin["Google OAuth Flow"]
+    LoginType -->|Admin| AdminLogin["POST /api/auth/admin-login"]
     
     EmailLogin --> ValidateCredentials{Valid - Credentials?}
     ValidateCredentials -->|No| ReturnError[Return 401 Error]
@@ -506,8 +506,8 @@ flowchart TD
     Start([Dashboard Loads]) --> InitDashboard[DashboardPage.jsx]
     InitDashboard --> CheckRoute{Route - Params?}
     
-    CheckRoute -->|"/dashboard"| LoadAllFolders[Load All Folders]
-    CheckRoute -->|"/dashboard/folder/:id"| LoadSpecificFolder[Load Specific Folder]
+    CheckRoute -->|/dashboard| LoadAllFolders[Load All Folders]
+    CheckRoute -->|/dashboard/folder/:id| LoadSpecificFolder[Load Specific Folder]
     
     LoadAllFolders --> FetchFolders["GET /api/folders"]
     LoadSpecificFolder --> FetchFolder["GET /api/folders/:id"]
