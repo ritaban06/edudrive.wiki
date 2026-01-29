@@ -1,6 +1,6 @@
 # EduDrive - Comprehensive Low-Level Flowchart
 
-This document provides a detailed low-level flowchart of the entire EduDrive codebase, covering all major components, data flows, and interactions.
+This provides a detailed low-level flowchart of the entire EduDrive codebase, covering all major components, data flows, and interactions.
 
 ---
 
