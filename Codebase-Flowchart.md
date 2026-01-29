@@ -9,27 +9,27 @@ This document provides a detailed low-level flowchart of the entire EduDrive cod
 ```mermaid
 graph TB
     subgraph "Client Applications"
-        WebClient[Web Client<br/>React + Vite<br/>Port 3000]
-        AndroidApp[Android App<br/>Capacitor]
+        WebClient[Web Client - React + Vite - Port 3000]
+        AndroidApp[Android App - Capacitor]
     end
     
     subgraph "Admin Application"
-        AdminPanel[Admin Dashboard<br/>React + Vite<br/>Port 3001]
+        AdminPanel[Admin Dashboard - React + Vite - Port 3001]
     end
     
     subgraph "Backend Server"
-        ExpressAPI[Express.js API<br/>Port 5000]
-        SocketIO[Socket.IO Server<br/>Real-time Updates]
+        ExpressAPI[Express.js API - Port 5000]
+        SocketIO[Socket.IO Server - Real-time Updates]
     end
     
     subgraph "Database"
-        MongoDB[(MongoDB Atlas<br/>Database)]
+        MongoDB[(MongoDB Atlas - Database)]
     end
     
     subgraph "External Services"
         GoogleOAuth[Google OAuth 2.0]
-        GoogleDrive[Google Drive API<br/>PDF Storage]
-        GoogleSheets[Google Sheets API<br/>User Approval List]
+        GoogleDrive[Google Drive API - PDF Storage]
+        GoogleSheets[Google Sheets API - User Approval List]
     end
     
     WebClient -->|HTTP/HTTPS| ExpressAPI
@@ -59,8 +59,8 @@ graph TB
 flowchart TD
     Start([server.js starts]) --> LoadEnv[Load Environment Variables]
     LoadEnv --> InitExpress[Initialize Express App]
-    InitExpress --> ConfigSecurity[Configure Security<br/>Helmet, CORS, Rate Limiting]
-    ConfigSecurity --> ConfigMiddleware[Configure Middleware<br/>Morgan, Compression, Body Parser]
+    InitExpress --> ConfigSecurity[Configure Security - Helmet, CORS, Rate Limiting]
+    ConfigSecurity --> ConfigMiddleware[Configure Middleware - Morgan, Compression, Body Parser]
     ConfigMiddleware --> ConnectDB[Connect to MongoDB]
     ConnectDB --> MountRoutes[Mount API Routes]
     
@@ -194,32 +194,32 @@ flowchart TD
     LoginType -->|Google OAuth| GoogleLogin[Google OAuth Flow]
     LoginType -->|Admin| AdminLogin[POST /api/auth/admin-login]
     
-    EmailLogin --> ValidateCredentials{Valid<br/>Credentials?}
+    EmailLogin --> ValidateCredentials{Valid - Credentials?}
     ValidateCredentials -->|No| ReturnError[Return 401 Error]
-    ValidateCredentials -->|Yes| CheckActive{Account<br/>Active?}
+    ValidateCredentials -->|Yes| CheckActive{Account - Active?}
     
     CheckActive -->|No| ReturnDeactivated[Return 401 Deactivated]
-    CheckActive -->|Yes| CheckLocked{Account<br/>Locked?}
+    CheckActive -->|Yes| CheckLocked{Account - Locked?}
     
     CheckLocked -->|Yes| ReturnLocked[Return 423 Locked]
     CheckLocked -->|No| GenerateDeviceID[Generate Device ID]
     
-    Register --> ValidateInput{Valid<br/>Input?}
+    Register --> ValidateInput{Valid - Input?}
     ValidateInput -->|No| ReturnValidationError[Return 400 Error]
-    ValidateInput -->|Yes| CheckExisting{User<br/>Exists?}
+    ValidateInput -->|Yes| CheckExisting{User - Exists?}
     
     CheckExisting -->|Yes| ReturnConflict[Return 409 Conflict]
     CheckExisting -->|No| CreateUser[Create User in DB]
     CreateUser --> GenerateDeviceID
     
-    AdminLogin --> CheckEnvCreds{Valid Admin<br/>Credentials?}
+    AdminLogin --> CheckEnvCreds{Valid Admin - Credentials?}
     CheckEnvCreds -->|No| LogFailedAttempt[Log Failed Attempt]
     LogFailedAttempt --> ReturnError
-    CheckEnvCreds -->|Yes| GenerateAdminToken[Generate Admin JWT<br/>24h expiry]
+    CheckEnvCreds -->|Yes| GenerateAdminToken[Generate Admin JWT - 24h expiry]
     GenerateAdminToken --> ReturnAdminToken[Return Admin Token]
     
-    GenerateDeviceID --> GenerateJWT[Generate JWT Token<br/>7 day expiry]
-    GenerateJWT --> UpdateUserRecord[Update User Record<br/>deviceId, lastLogin]
+    GenerateDeviceID --> GenerateJWT[Generate JWT Token - 7 day expiry]
+    GenerateJWT --> UpdateUserRecord[Update User Record - deviceId, lastLogin]
     UpdateUserRecord --> LogAccess[Log Access to AccessLog]
     LogAccess --> ReturnToken[Return JWT + User Data]
     
@@ -229,7 +229,7 @@ flowchart TD
     UserAuthorizes --> GoogleCallback[GET /api/auth/google/callback]
     GoogleCallback --> ExchangeCode[Exchange Code for Tokens]
     ExchangeCode --> VerifyToken[Verify ID Token]
-    VerifyToken --> CheckApproved{User in<br/>Approved List?}
+    VerifyToken --> CheckApproved{User in - Approved List?}
     
     CheckApproved -->|No| ReturnAccessDenied[Return Access Denied]
     CheckApproved -->|Yes| CreateOrUpdateUser[Create/Update User]
@@ -274,30 +274,30 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    Request([API Request]) --> ExtractToken[Extract Token from<br/>Authorization Header]
-    ExtractToken --> TokenExists{Token<br/>Exists?}
+    Request([API Request]) --> ExtractToken[Extract Token from - Authorization Header]
+    ExtractToken --> TokenExists{Token - Exists?}
     
     TokenExists -->|No| Return401[Return 401 Unauthorized]
     TokenExists -->|Yes| VerifyJWT[Verify JWT Signature]
     
-    VerifyJWT --> ValidSignature{Valid<br/>Signature?}
+    VerifyJWT --> ValidSignature{Valid - Signature?}
     ValidSignature -->|No| ReturnInvalid[Return 401 Invalid Token]
-    ValidSignature -->|Yes| CheckExpiry{Token<br/>Expired?}
+    ValidSignature -->|Yes| CheckExpiry{Token - Expired?}
     
     CheckExpiry -->|Yes| ReturnExpired[Return 401 Token Expired]
     CheckExpiry -->|No| ExtractPayload[Extract userId, role, deviceId]
     
     ExtractPayload --> FetchUser[Fetch User from MongoDB]
-    FetchUser --> UserExists{User<br/>Exists?}
+    FetchUser --> UserExists{User - Exists?}
     
     UserExists -->|No| Return401
-    UserExists -->|Yes| CheckUserActive{User<br/>Active?}
+    UserExists -->|Yes| CheckUserActive{User - Active?}
     
     CheckUserActive -->|No| Return401
     CheckUserActive -->|Yes| AttachUser[Attach User to req.user]
-    AttachUser --> CheckRole{Admin<br/>Required?}
+    AttachUser --> CheckRole{Admin - Required?}
     
-    CheckRole -->|Yes| IsAdmin{User is<br/>Admin?}
+    CheckRole -->|Yes| IsAdmin{User is - Admin?}
     CheckRole -->|No| ProceedRequest[Proceed with Request]
     
     IsAdmin -->|No| Return403[Return 403 Forbidden]
@@ -315,23 +315,23 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start([Admin Uploads PDF]) --> UploadRequest[POST /api/pdfs/upload]
-    UploadRequest --> AuthCheck{Authenticated<br/>& Admin?}
+    UploadRequest --> AuthCheck{Authenticated - & Admin?}
     
     AuthCheck -->|No| Return403[Return 403 Forbidden]
-    AuthCheck -->|Yes| ValidateInput{Valid PDF<br/>Metadata?}
+    AuthCheck -->|Yes| ValidateInput{Valid PDF - Metadata?}
     
     ValidateInput -->|No| Return400[Return 400 Bad Request]
-    ValidateInput -->|Yes| CheckFolder{Folder<br/>Exists?}
+    ValidateInput -->|Yes| CheckFolder{Folder - Exists?}
     
     CheckFolder -->|No| CreateFolder[Create Folder in DB]
     CheckFolder -->|Yes| UploadToGDrive[Upload File to Google Drive]
     CreateFolder --> UploadToGDrive
     
-    UploadToGDrive --> SetPermissions[Set Google Drive Permissions<br/>Anyone with link can view]
-    SetPermissions --> GetFileMetadata[Get File Metadata<br/>fileId, webViewLink, size]
+    UploadToGDrive --> SetPermissions[Set Google Drive Permissions - Anyone with link can view]
+    SetPermissions --> GetFileMetadata[Get File Metadata - fileId, webViewLink, size]
     GetFileMetadata --> CreatePDFRecord[Create PDF Record in MongoDB]
     CreatePDFRecord --> UpdateFolderCount[Update Folder PDF Count]
-    UpdateFolderCount --> EmitSocketEvent[Emit Socket.IO Event<br/>pdf:updated]
+    UpdateFolderCount --> EmitSocketEvent[Emit Socket.IO Event - pdf:updated]
     EmitSocketEvent --> ReturnSuccess[Return PDF Data]
 ```
 
@@ -343,9 +343,9 @@ flowchart TD
     GetPDFList --> AuthCheck{Authenticated?}
     
     AuthCheck -->|No| Return401[Return 401 Unauthorized]
-    AuthCheck -->|Yes| ApplyFilters[Apply Filters<br/>department, year, semester, tags]
+    AuthCheck -->|Yes| ApplyFilters[Apply Filters - department, year, semester, tags]
     
-    ApplyFilters --> CheckAccessTags{User has<br/>Access Tags?}
+    ApplyFilters --> CheckAccessTags{User has - Access Tags?}
     CheckAccessTags -->|No| FilterByDeptYear[Filter by Department & Year]
     CheckAccessTags -->|Yes| FilterByTags[Filter by Access Tags]
     
@@ -358,7 +358,7 @@ flowchart TD
     GetPDFDetails --> AuthCheck2{Authenticated?}
     
     AuthCheck2 -->|No| Return401
-    AuthCheck2 -->|Yes| CheckAccess{User has<br/>Access?}
+    AuthCheck2 -->|Yes| CheckAccess{User has - Access?}
     
     CheckAccess -->|No| Return403[Return 403 Forbidden]
     CheckAccess -->|Yes| IncrementViewCount[Increment View Count]
@@ -367,7 +367,7 @@ flowchart TD
     GetSignedURL --> ReturnPDFData[Return PDF Data + Signed URL]
     
     ReturnPDFData --> RenderPDF[Render PDF in SecurePDFViewer]
-    RenderPDF --> ApplySecurity[Apply Security Measures<br/>No download, print, share]
+    RenderPDF --> ApplySecurity[Apply Security Measures - No download, print, share]
 ```
 
 ### PDF Proxy Streaming Flow
@@ -408,21 +408,21 @@ flowchart TD
     Action -->|Delete| DeleteFolder[DELETE /api/folders/:id]
     Action -->|Sync| SyncGDrive[GET /api/folders/gdrive]
     
-    CreateFolder --> ValidateInput{Valid<br/>Input?}
+    CreateFolder --> ValidateInput{Valid - Input?}
     ValidateInput -->|No| Return400[Return 400 Bad Request]
     ValidateInput -->|Yes| CreateGDriveFolder[Create Folder in Google Drive]
     CreateGDriveFolder --> SaveToDB[Save Folder to MongoDB]
     SaveToDB --> EmitUpdate[Emit Socket.IO folder:updated]
     EmitUpdate --> ReturnFolder[Return Folder Data]
     
-    UpdateFolder --> AuthCheck{Admin<br/>Auth?}
+    UpdateFolder --> AuthCheck{Admin - Auth?}
     AuthCheck -->|No| Return403[Return 403 Forbidden]
     AuthCheck -->|Yes| UpdateDB[Update MongoDB Record]
     UpdateDB --> UpdateGDrive[Update Google Drive Metadata]
     UpdateGDrive --> EmitUpdate
     
     DeleteFolder --> AuthCheck
-    AuthCheck -->|Yes| CheckPDFs{Has<br/>PDFs?}
+    AuthCheck -->|Yes| CheckPDFs{Has - PDFs?}
     CheckPDFs -->|Yes| Return400Delete[Return 400 Cannot Delete]
     CheckPDFs -->|No| DeleteFromDB[Delete from MongoDB]
     DeleteFromDB --> DeleteFromGDrive[Delete from Google Drive]
@@ -446,8 +446,8 @@ flowchart TD
     AuthCheck -->|No| Return401[Return 401 Unauthorized]
     AuthCheck -->|Yes| ParseQuery[Parse Search Query]
     
-    ParseQuery --> BuildSearchCriteria[Build MongoDB Search Criteria<br/>name, description, department]
-    BuildSearchCriteria --> ApplyAccessControl{User has<br/>Access Tags?}
+    ParseQuery --> BuildSearchCriteria[Build MongoDB Search Criteria - name, description, department]
+    BuildSearchCriteria --> ApplyAccessControl{User has - Access Tags?}
     
     ApplyAccessControl -->|Yes| FilterByTags[Filter by Access Tags]
     ApplyAccessControl -->|No| FilterByDeptYear[Filter by Department & Year]
@@ -469,29 +469,29 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start([App Starts]) --> LoadApp[Load App.jsx]
-    LoadApp --> InitProviders[Initialize Providers<br/>GoogleOAuthProvider, AuthProvider]
+    LoadApp --> InitProviders[Initialize Providers - GoogleOAuthProvider, AuthProvider]
     InitProviders --> InitRouter[Initialize React Router]
     InitRouter --> CheckAuth[AuthContext checks localStorage]
     
-    CheckAuth --> TokenExists{Token<br/>Exists?}
+    CheckAuth --> TokenExists{Token - Exists?}
     TokenExists -->|No| ShowLanding[Show Landing Page]
-    TokenExists -->|Yes| VerifyToken[Verify Token with Backend<br/>GET /api/auth/me]
+    TokenExists -->|Yes| VerifyToken[Verify Token with Backend - GET /api/auth/me]
     
-    VerifyToken --> ValidToken{Valid<br/>Token?}
+    VerifyToken --> ValidToken{Valid - Token?}
     ValidToken -->|No| ClearStorage[Clear localStorage]
     ClearStorage --> ShowLanding
     ValidToken -->|Yes| SetAuthState[Set isAuthenticated = true]
     SetAuthState --> ShowDashboard[Show Dashboard]
     
-    ShowLanding --> UserAction{User<br/>Action?}
+    ShowLanding --> UserAction{User - Action?}
     UserAction -->|Login| ShowLoginPage[Show Login Page]
     UserAction -->|Browse| BrowseLanding[Browse Landing Page]
     
-    ShowLoginPage --> LoginMethod{Login<br/>Method?}
+    ShowLoginPage --> LoginMethod{Login - Method?}
     LoginMethod -->|Email/Password| EmailLogin[Email/Password Login]
     LoginMethod -->|Google OAuth| GoogleOAuth[Google OAuth Login]
     
-    EmailLogin --> AuthSuccess{Auth<br/>Success?}
+    EmailLogin --> AuthSuccess{Auth - Success?}
     GoogleOAuth --> AuthSuccess
     
     AuthSuccess -->|No| ShowError[Show Error Message]
@@ -504,7 +504,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start([Dashboard Loads]) --> InitDashboard[DashboardPage.jsx]
-    InitDashboard --> CheckRoute{Route<br/>Params?}
+    InitDashboard --> CheckRoute{Route - Params?}
     
     CheckRoute -->|/dashboard| LoadAllFolders[Load All Folders]
     CheckRoute -->|/dashboard/folder/:id| LoadSpecificFolder[Load Specific Folder]
@@ -526,7 +526,7 @@ flowchart TD
     UserSelectsPDF --> OpenPDFViewer[Open SecurePDFViewer Modal]
     OpenPDFViewer --> LoadPDFStream[Load PDF Stream]
     LoadPDFStream --> RenderPDF[Render PDF with react-pdf-viewer]
-    RenderPDF --> ApplySecurity[Apply Security<br/>Disable download, print, context menu]
+    RenderPDF --> ApplySecurity[Apply Security - Disable download, print, context menu]
 ```
 
 ### Real-time Updates via Socket.IO
@@ -559,15 +559,15 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     Start([Admin Logs In]) --> AdminLogin[POST /api/auth/admin-login]
-    AdminLogin --> ValidateCreds{Valid<br/>Credentials?}
+    AdminLogin --> ValidateCreds{Valid - Credentials?}
     
     ValidateCreds -->|No| ReturnError[Return 401 Error]
-    ValidateCreds -->|Yes| GenerateToken[Generate Admin JWT<br/>24h expiry]
+    ValidateCreds -->|Yes| GenerateToken[Generate Admin JWT - 24h expiry]
     GenerateToken --> SaveToken[Save Token to localStorage]
     SaveToken --> LoadDashboard[Load Admin Dashboard]
     
     LoadDashboard --> ShowSidebar[Show Sidebar Navigation]
-    ShowSidebar --> NavOption{Navigation<br/>Option?}
+    ShowSidebar --> NavOption{Navigation - Option?}
     
     NavOption -->|Dashboard| ShowAnalytics[Show Analytics Page]
     NavOption -->|PDFs| ShowPDFManagement[Show PDF Management]
@@ -577,19 +577,19 @@ flowchart TD
     NavOption -->|Settings| ShowSettings[Show Settings]
     NavOption -->|Docs| ShowDocs[Show Documentation]
     
-    ShowPDFManagement --> PDFActions{PDF<br/>Action?}
+    ShowPDFManagement --> PDFActions{PDF - Action?}
     PDFActions -->|Upload| UploadPDF[Upload New PDF]
     PDFActions -->|Edit| EditPDF[Edit PDF Metadata]
     PDFActions -->|Delete| DeletePDF[Delete PDF]
     PDFActions -->|Bulk| BulkOperations[Bulk Operations]
     
-    ShowFolderManagement --> FolderActions{Folder<br/>Action?}
+    ShowFolderManagement --> FolderActions{Folder - Action?}
     FolderActions -->|Create| CreateFolder[Create New Folder]
     FolderActions -->|Edit| EditFolder[Edit Folder]
     FolderActions -->|Delete| DeleteFolder[Delete Folder]
     FolderActions -->|Sync| SyncGDrive[Sync with Google Drive]
     
-    ShowUserManagement --> UserActions{User<br/>Action?}
+    ShowUserManagement --> UserActions{User - Action?}
     UserActions -->|View| ViewUsers[View All Users]
     UserActions -->|Edit| EditUser[Edit User Details]
     UserActions -->|Delete| DeleteUser[Delete User]
@@ -601,7 +601,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start([Admin Views Analytics]) --> LoadAnalytics[GET /api/admin/analytics]
-    LoadAnalytics --> AuthCheck{Admin<br/>Auth?}
+    LoadAnalytics --> AuthCheck{Admin - Auth?}
     
     AuthCheck -->|No| Return403[Return 403 Forbidden]
     AuthCheck -->|Yes| AggregateData[Aggregate Data from AccessLog]
@@ -627,7 +627,7 @@ flowchart TD
     Start --> LoadLogs[GET /api/admin/logs]
     LoadLogs --> AuthCheck
     AuthCheck -->|Yes| QueryAccessLog[Query AccessLog Collection]
-    QueryAccessLog --> ApplyFilters[Apply Filters<br/>date, action, user]
+    QueryAccessLog --> ApplyFilters[Apply Filters - date, action, user]
     ApplyFilters --> SortByTime[Sort by Timestamp DESC]
     SortByTime --> Paginate[Paginate Results]
     Paginate --> ReturnLogs[Return Access Logs]
@@ -647,17 +647,17 @@ flowchart TD
     SaveTag --> StoreInDB[Store in MongoDB]
     
     StoreInDB --> AssignToUser[Admin Assigns Tag to User]
-    AssignToUser --> UpdateUser[PUT /api/users/:id<br/>Add accessTags array]
+    AssignToUser --> UpdateUser[PUT /api/users/:id - Add accessTags array]
     
     StoreInDB --> AssignToResource[Admin Assigns Tag to PDF/Folder]
-    AssignToResource --> UpdateResource[PUT /api/pdfs/:id or /api/folders/:id<br/>Add accessTags array]
+    AssignToResource --> UpdateResource[PUT /api/pdfs/:id or /api/folders/:id - Add accessTags array]
     
     UpdateUser --> UserAccessCheck[User Requests Resource]
     UpdateResource --> UserAccessCheck
     
-    UserAccessCheck --> CheckTags{Resource has<br/>Access Tags?}
-    CheckTags -->|No| CheckDeptYear{Matches<br/>Dept/Year?}
-    CheckTags -->|Yes| UserHasTags{User has<br/>Required Tags?}
+    UserAccessCheck --> CheckTags{Resource has - Access Tags?}
+    CheckTags -->|No| CheckDeptYear{Matches - Dept/Year?}
+    CheckTags -->|Yes| UserHasTags{User has - Required Tags?}
     
     UserHasTags -->|No| DenyAccess[Deny Access - 403]
     UserHasTags -->|Yes| GrantAccess[Grant Access]
@@ -700,10 +700,10 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start([Google Drive Service]) --> InitService[Initialize Google Drive Service]
-    InitService --> LoadCredentials[Load Service Account Credentials<br/>from GDRIVE_CREDENTIALS env]
+    InitService --> LoadCredentials[Load Service Account Credentials - from GDRIVE_CREDENTIALS env]
     LoadCredentials --> Authenticate[Authenticate with Google Drive API]
     
-    Authenticate --> Operations{Operation<br/>Type?}
+    Authenticate --> Operations{Operation - Type?}
     
     Operations -->|Upload| UploadFile[Upload File to Drive]
     Operations -->|List| ListFiles[List Files in Folder]
@@ -712,7 +712,7 @@ flowchart TD
     Operations -->|Create Folder| CreateFolder[Create Folder]
     Operations -->|Set Permissions| SetPermissions[Set File Permissions]
     
-    UploadFile --> SetMetadata[Set File Metadata<br/>name, mimeType, parents]
+    UploadFile --> SetMetadata[Set File Metadata - name, mimeType, parents]
     SetMetadata --> UploadContent[Upload File Content]
     UploadContent --> SetPublicPermission[Set Public Read Permission]
     SetPublicPermission --> ReturnFileId[Return File ID & Web Link]
@@ -732,7 +732,7 @@ flowchart TD
     SetFolderMetadata --> CreateInDrive[Create in Google Drive]
     CreateInDrive --> ReturnFolderId[Return Folder ID]
     
-    SetPermissions --> DefinePermission[Define Permission<br/>type: anyone, role: reader]
+    SetPermissions --> DefinePermission[Define Permission - type: anyone, role: reader]
     DefinePermission --> ApplyPermission[Apply to File]
     ApplyPermission --> ReturnSuccess
 ```
@@ -742,7 +742,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start([Multiple Base Folders]) --> LoadConfig[Load GDRIVE_BASE_FOLDER_ID env]
-    LoadConfig --> ParseConfig{Config<br/>Format?}
+    LoadConfig --> ParseConfig{Config - Format?}
     
     ParseConfig -->|Single ID| SingleFolder[Use Single Base Folder]
     ParseConfig -->|Comma-separated| MultipleCSV[Parse CSV into Array]
@@ -767,23 +767,23 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start([User Approval Check]) --> LoadSheetConfig[Load Google Sheets Config<br/>APPROVED_USERS_SHEET_URL, GID]
+    Start([User Approval Check]) --> LoadSheetConfig[Load Google Sheets Config - APPROVED_USERS_SHEET_URL, GID]
     LoadSheetConfig --> ParseSheetURL[Parse Sheet URL & GID]
     ParseSheetURL --> FetchSheetData[Fetch Sheet Data via Google Sheets API]
     
-    FetchSheetData --> ParseRows[Parse Rows<br/>Email, Name, Department, Year, Semester]
-    ParseRows --> CacheData[Cache Data in Memory<br/>TTL: 5 minutes]
+    FetchSheetData --> ParseRows[Parse Rows - Email, Name, Department, Year, Semester]
+    ParseRows --> CacheData[Cache Data in Memory - TTL: 5 minutes]
     
     CacheData --> UserLogin[User Attempts Google OAuth Login]
     UserLogin --> ExtractEmail[Extract Email from Google Payload]
-    ExtractEmail --> CheckCache{Email in<br/>Cache?}
+    ExtractEmail --> CheckCache{Email in - Cache?}
     
     CheckCache -->|No| RefreshCache[Refresh Cache from Sheets]
     RefreshCache --> CheckCache
     
-    CheckCache -->|Yes| UserApproved{User<br/>Approved?}
+    CheckCache -->|Yes| UserApproved{User - Approved?}
     UserApproved -->|No| DenyAccess[Deny Access - Not Approved]
-    UserApproved -->|Yes| ReturnUserData[Return User Data<br/>name, department, year, semester]
+    UserApproved -->|Yes| ReturnUserData[Return User Data - name, department, year, semester]
     ReturnUserData --> ProceedLogin[Proceed with Login]
 ```
 
@@ -871,7 +871,7 @@ flowchart TD
     
     ScreenProtection --> DisableScreenshots[Disable Screenshots & Screen Recording]
     
-    DeepLinking --> HandleOAuth[Handle OAuth Redirect<br/>edudrive://app-login-success]
+    DeepLinking --> HandleOAuth[Handle OAuth Redirect - edudrive://app-login-success]
     HandleOAuth --> ExtractToken[Extract Token from URL]
     ExtractToken --> SaveToStorage[Save to Capacitor Storage]
     SaveToStorage --> NavigateToDashboard[Navigate to Dashboard]
@@ -911,9 +911,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    Start([Error Occurs]) --> ErrorType{Error<br/>Type?}
+    Start([Error Occurs]) --> ErrorType{Error - Type?}
     
-    ErrorType -->|Validation Error| Return400[Return 400 Bad Request<br/>with validation details]
+    ErrorType -->|Validation Error| Return400[Return 400 Bad Request - with validation details]
     ErrorType -->|Authentication Error| Return401[Return 401 Unauthorized]
     ErrorType -->|Authorization Error| Return403[Return 403 Forbidden]
     ErrorType -->|Not Found Error| Return404[Return 404 Not Found]
@@ -932,7 +932,7 @@ flowchart TD
     LogError --> SetCORSHeaders[Ensure CORS Headers Set]
     SetCORSHeaders --> ReturnJSON[Return JSON Error Response]
     
-    ReturnJSON --> ProductionCheck{Production<br/>Mode?}
+    ReturnJSON --> ProductionCheck{Production - Mode?}
     ProductionCheck -->|Yes| HideStack[Hide Stack Trace]
     ProductionCheck -->|No| ShowStack[Include Stack Trace]
     
@@ -944,14 +944,14 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start([User Action]) --> LoggableAction{Loggable<br/>Action?}
+    Start([User Action]) --> LoggableAction{Loggable - Action?}
     
     LoggableAction -->|Yes| CreateLogEntry[Create AccessLog Entry]
     LoggableAction -->|No| SkipLogging[Skip Logging]
     
     CreateLogEntry --> CaptureData[Capture Data]
     CaptureData --> UserId[User ID]
-    CaptureData --> Action[Action Type<br/>login, logout, view_pdf, etc.]
+    CaptureData --> Action[Action Type - login, logout, view_pdf, etc.]
     CaptureData --> PDFId[PDF ID if applicable]
     CaptureData --> IPAddress[IP Address]
     CaptureData --> UserAgent[User Agent]
@@ -981,10 +981,10 @@ flowchart TD
 ```mermaid
 graph TB
     subgraph "Frontend Deployment - Vercel"
-        ClientBuild[Client Build<br/>pnpm build]
-        AdminBuild[Admin Build<br/>pnpm build]
-        ClientVercel[Deploy to Vercel<br/>edudrive-client.vercel.app]
-        AdminVercel[Deploy to Vercel<br/>edudrive-admin.vercel.app]
+        ClientBuild[Client Build - pnpm build]
+        AdminBuild[Admin Build - pnpm build]
+        ClientVercel[Deploy to Vercel - edudrive-client.vercel.app]
+        AdminVercel[Deploy to Vercel - edudrive-admin.vercel.app]
         
         ClientBuild --> ClientVercel
         AdminBuild --> AdminVercel
@@ -997,11 +997,11 @@ graph TB
     end
     
     subgraph "Database - MongoDB Atlas"
-        MongoDBAtlas[(MongoDB Atlas<br/>Cloud Database)]
+        MongoDBAtlas[(MongoDB Atlas - Cloud Database)]
     end
     
     subgraph "External Services"
-        GoogleServices[Google Cloud Services<br/>OAuth, Drive, Sheets]
+        GoogleServices[Google Cloud Services - OAuth, Drive, Sheets]
     end
     
     ClientVercel --> BackendDeploy
@@ -1010,7 +1010,7 @@ graph TB
     BackendDeploy --> GoogleServices
     
     subgraph "Android Deployment"
-        AndroidBuild[Build Android APK<br/>pnpm build:android]
+        AndroidBuild[Build Android APK - pnpm build:android]
         PlayStore[Google Play Store]
         AndroidBuild --> PlayStore
     end
@@ -1177,7 +1177,7 @@ graph LR
         Express[Express.js]
         MongoDB[MongoDB + Mongoose]
         JWT[JSON Web Tokens]
-        GoogleAPIs[Google APIs<br/>OAuth, Drive, Sheets]
+        GoogleAPIs[Google APIs - OAuth, Drive, Sheets]
         SocketIO[Socket.IO]
         Helmet[Helmet.js Security]
         Morgan[Morgan Logging]
