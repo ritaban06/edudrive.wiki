@@ -64,12 +64,12 @@ flowchart TD
     ConfigMiddleware --> ConnectDB[Connect to MongoDB]
     ConnectDB --> MountRoutes[Mount API Routes]
     
-    MountRoutes --> AuthRoutes[/api/auth]
-    MountRoutes --> PDFRoutes[/api/pdfs]
-    MountRoutes --> FolderRoutes[/api/folders]
-    MountRoutes --> UserRoutes[/api/users]
-    MountRoutes --> AdminRoutes[/api/admin]
-    MountRoutes --> AccessTagRoutes[/api/access-tags]
+    MountRoutes --> AuthRoutes["/api/auth"]
+    MountRoutes --> PDFRoutes["/api/pdfs"]
+    MountRoutes --> FolderRoutes["/api/folders"]
+    MountRoutes --> UserRoutes["/api/users"]
+    MountRoutes --> AdminRoutes["/api/admin"]
+    MountRoutes --> AccessTagRoutes["/api/access-tags"]
     
     MountRoutes --> CreateHTTPServer[Create HTTP Server]
     CreateHTTPServer --> InitSocketIO[Initialize Socket.IO]
@@ -189,10 +189,10 @@ classDiagram
 flowchart TD
     Start([User Action]) --> LoginType{Login Type?}
     
-    LoginType -->|Email/Password| EmailLogin[POST /api/auth/login]
-    LoginType -->|Register| Register[POST /api/auth/register]
-    LoginType -->|Google OAuth| GoogleLogin[Google OAuth Flow]
-    LoginType -->|Admin| AdminLogin[POST /api/auth/admin-login]
+    LoginType -->| "Email/Password" | EmailLogin["POST /api/auth/login"]
+    LoginType -->| "Register" | Register["POST /api/auth/register"]
+    LoginType -->| "Google OAuth" | GoogleLogin["Google OAuth Flow"]
+    LoginType -->| "Admin" | AdminLogin["POST /api/auth/admin-login"]
     
     EmailLogin --> ValidateCredentials{Valid - Credentials?}
     ValidateCredentials -->|No| ReturnError[Return 401 Error]
@@ -218,10 +218,10 @@ flowchart TD
     CheckEnvCreds -->|Yes| GenerateAdminToken[Generate Admin JWT - 24h expiry]
     GenerateAdminToken --> ReturnAdminToken[Return Admin Token]
     
-    GenerateDeviceID --> GenerateJWT[Generate JWT Token - 7 day expiry]
-    GenerateJWT --> UpdateUserRecord[Update User Record - deviceId, lastLogin]
-    UpdateUserRecord --> LogAccess[Log Access to AccessLog]
-    LogAccess --> ReturnToken[Return JWT + User Data]
+    GenerateDeviceID --> GenerateJWT["Generate JWT Token - 7 day expiry"]
+    GenerateJWT --> UpdateUserRecord["Update User Record - deviceId, lastLogin"]
+    UpdateUserRecord --> LogAccess["Log Access to AccessLog"]
+    LogAccess --> ReturnToken["Return JWT + User Data"]
     
     GoogleLogin --> InitiateOAuth[GET /api/auth/google]
     InitiateOAuth --> RedirectGoogle[Redirect to Google]
@@ -314,7 +314,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start([Admin Uploads PDF]) --> UploadRequest[POST /api/pdfs/upload]
+    Start([Admin Uploads PDF]) --> UploadRequest["POST /api/pdfs/upload"]
     UploadRequest --> AuthCheck{Authenticated - & Admin?}
     
     AuthCheck -->|No| Return403[Return 403 Forbidden]
@@ -339,7 +339,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start([User Views PDF]) --> GetPDFList[GET /api/pdfs?filters]
+    Start([User Views PDF]) --> GetPDFList["GET /api/pdfs?filters"]
     GetPDFList --> AuthCheck{Authenticated?}
     
     AuthCheck -->|No| Return401[Return 401 Unauthorized]
@@ -354,7 +354,7 @@ flowchart TD
     QueryDB --> ReturnPDFList[Return PDF List]
     
     ReturnPDFList --> UserSelectsPDF[User Selects PDF]
-    UserSelectsPDF --> GetPDFDetails[GET /api/pdfs/:id]
+    UserSelectsPDF --> GetPDFDetails["GET /api/pdfs/:id"]
     GetPDFDetails --> AuthCheck2{Authenticated?}
     
     AuthCheck2 -->|No| Return401
@@ -403,10 +403,10 @@ sequenceDiagram
 flowchart TD
     Start([Admin Manages Folders]) --> Action{Action Type?}
     
-    Action -->|Create| CreateFolder[POST /api/folders]
-    Action -->|Update| UpdateFolder[PUT /api/folders/:id]
-    Action -->|Delete| DeleteFolder[DELETE /api/folders/:id]
-    Action -->|Sync| SyncGDrive[GET /api/folders/gdrive]
+    Action -->|Create| CreateFolder["POST /api/folders"]
+    Action -->|Update| UpdateFolder["PUT /api/folders/:id"]
+    Action -->|Delete| DeleteFolder["DELETE /api/folders/:id"]
+    Action -->|Sync| SyncGDrive["GET /api/folders/gdrive"]
     
     CreateFolder --> ValidateInput{Valid - Input?}
     ValidateInput -->|No| Return400[Return 400 Bad Request]
@@ -440,7 +440,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start([User Searches Folders]) --> SearchRequest[GET /api/folders/search?q=query]
+    Start([User Searches Folders]) --> SearchRequest["GET /api/folders/search?q=query"]
     SearchRequest --> AuthCheck{Authenticated?}
     
     AuthCheck -->|No| Return401[Return 401 Unauthorized]
@@ -475,7 +475,7 @@ flowchart TD
     
     CheckAuth --> TokenExists{Token - Exists?}
     TokenExists -->|No| ShowLanding[Show Landing Page]
-    TokenExists -->|Yes| VerifyToken[Verify Token with Backend - GET /api/auth/me]
+    TokenExists -->|Yes| VerifyToken["Verify Token with Backend - GET /api/auth/me"]
     
     VerifyToken --> ValidToken{Valid - Token?}
     ValidToken -->|No| ClearStorage[Clear localStorage]
@@ -506,20 +506,20 @@ flowchart TD
     Start([Dashboard Loads]) --> InitDashboard[DashboardPage.jsx]
     InitDashboard --> CheckRoute{Route - Params?}
     
-    CheckRoute -->|/dashboard| LoadAllFolders[Load All Folders]
-    CheckRoute -->|/dashboard/folder/:id| LoadSpecificFolder[Load Specific Folder]
+    CheckRoute -->|"/dashboard"| LoadAllFolders[Load All Folders]
+    CheckRoute -->|"/dashboard/folder/:id"| LoadSpecificFolder[Load Specific Folder]
     
-    LoadAllFolders --> FetchFolders[GET /api/folders]
-    LoadSpecificFolder --> FetchFolder[GET /api/folders/:id]
+    LoadAllFolders --> FetchFolders["GET /api/folders"]
+    LoadSpecificFolder --> FetchFolder["GET /api/folders/:id"]
     
     FetchFolders --> ApplyFilters[Apply Department/Year Filters]
-    FetchFolder --> FetchPDFs[GET /api/pdfs?folderId=xxx]
+    FetchFolder --> FetchPDFs["GET /api/pdfs?folderId=xxx"]
     
     ApplyFilters --> DisplayFolderGrid[Display Folder Grid]
     FetchPDFs --> DisplayPDFList[Display PDF List]
     
     DisplayFolderGrid --> UserSelectsFolder[User Clicks Folder]
-    UserSelectsFolder --> NavigateToFolder[Navigate to /dashboard/folder/:id]
+    UserSelectsFolder --> NavigateToFolder["Navigate to /dashboard/folder/:id"]
     NavigateToFolder --> LoadSpecificFolder
     
     DisplayPDFList --> UserSelectsPDF[User Clicks PDF]
@@ -558,7 +558,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    Start([Admin Logs In]) --> AdminLogin[POST /api/auth/admin-login]
+    Start([Admin Logs In]) --> AdminLogin["POST /api/auth/admin-login"]
     AdminLogin --> ValidateCreds{Valid - Credentials?}
     
     ValidateCreds -->|No| ReturnError[Return 401 Error]
@@ -600,7 +600,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Start([Admin Views Analytics]) --> LoadAnalytics[GET /api/admin/analytics]
+    Start([Admin Views Analytics]) --> LoadAnalytics["GET /api/admin/analytics"]
     LoadAnalytics --> AuthCheck{Admin - Auth?}
     
     AuthCheck -->|No| Return403[Return 403 Forbidden]
@@ -624,7 +624,7 @@ flowchart TD
     ReturnAnalytics --> RenderCharts[Render Charts & Graphs]
     RenderCharts --> DisplayDashboard[Display Analytics Dashboard]
     
-    Start --> LoadLogs[GET /api/admin/logs]
+    Start --> LoadLogs["GET /api/admin/logs"]
     LoadLogs --> AuthCheck
     AuthCheck -->|Yes| QueryAccessLog[Query AccessLog Collection]
     QueryAccessLog --> ApplyFilters[Apply Filters - date, action, user]
@@ -643,14 +643,14 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start([Access Tag System]) --> CreateTag[Admin Creates Access Tag]
-    CreateTag --> SaveTag[POST /api/access-tags]
+    CreateTag --> SaveTag["POST /api/access-tags"]
     SaveTag --> StoreInDB[Store in MongoDB]
     
     StoreInDB --> AssignToUser[Admin Assigns Tag to User]
-    AssignToUser --> UpdateUser[PUT /api/users/:id - Add accessTags array]
+    AssignToUser --> UpdateUser["PUT /api/users/:id - Add accessTags array"]
     
     StoreInDB --> AssignToResource[Admin Assigns Tag to PDF/Folder]
-    AssignToResource --> UpdateResource[PUT /api/pdfs/:id or /api/folders/:id - Add accessTags array]
+    AssignToResource --> UpdateResource["PUT /api/pdfs/:id or /api/folders/:id - Add accessTags array"]
     
     UpdateUser --> UserAccessCheck[User Requests Resource]
     UpdateResource --> UserAccessCheck
@@ -871,7 +871,7 @@ flowchart TD
     
     ScreenProtection --> DisableScreenshots[Disable Screenshots & Screen Recording]
     
-    DeepLinking --> HandleOAuth[Handle OAuth Redirect - edudrive://app-login-success]
+    DeepLinking --> HandleOAuth["Handle OAuth Redirect - edudrive://app-login-success"]
     HandleOAuth --> ExtractToken[Extract Token from URL]
     ExtractToken --> SaveToStorage[Save to Capacitor Storage]
     SaveToStorage --> NavigateToDashboard[Navigate to Dashboard]
